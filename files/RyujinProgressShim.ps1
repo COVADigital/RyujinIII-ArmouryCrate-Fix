@@ -7,15 +7,30 @@
 #    which the small overlay script in the Ryujin page uses to replace the stuck "0%".
 # Loopback only. Reads only. Never touches ASUS files, settings, fan/pump profiles, firmware or the firewall.
 # Exits without doing anything if port 1043 or 1044 is already in use (e.g. if ASUS fixes this).
+# v1.0.1: single instance (a named mutex), so the scheduled task's 5-minute keep-alive can safely start it
+#         again if it ever stops; crashes are logged with their reason; status goes to shim-status.txt.
 $ErrorActionPreference = 'Stop'
 $cbPort = 1043; $httpPort = 1044
 $originRx = '^http://(127\.0\.0\.1|localhost):1042$'   # only the Armoury Crate device page may read progress
 $sdkDir = Join-Path $env:ProgramData 'ASUS\ARMOURY CRATE Diagnosis\AIOFanSDK'
 $logDir = Join-Path $env:LOCALAPPDATA 'RyujinFix\logs'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
-Get-ChildItem -LiteralPath $logDir -Filter 'shim-*.txt' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -Skip 20 | Remove-Item -Force -ErrorAction SilentlyContinue
-$myLog = Join-Path $logDir ('shim-{0}.txt' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$statusFile = Join-Path $logDir 'shim-status.txt'
+function Set-ShimStatus($s) {
+    # One small file with the latest state, overwritten each time (keep-alive retries don't pile up logs).
+    try { Set-Content -LiteralPath $statusFile -Value ('{0}  {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $s) } catch {}
+}
+# Single instance: if the shim is already running for this user, a keep-alive start simply exits.
+$mutex = New-Object System.Threading.Mutex($false, 'Local\RyujinFixProgressShim')
+$own = $false
+try { $own = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $own = $true }
+if (-not $own) { exit 0 }
+$myLog = $null
 function Write-ShimLog($s) {
+    if (-not $script:myLog) {
+        Get-ChildItem -LiteralPath $logDir -Filter 'shim-2*.txt' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -Skip 19 | Remove-Item -Force -ErrorAction SilentlyContinue
+        $script:myLog = Join-Path $logDir ('shim-{0}.txt' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    }
     $line = '{0}  {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff'), $s
     try { Add-Content -LiteralPath $myLog -Value $line } catch {}
     try { Write-Host $line } catch {}
@@ -44,16 +59,17 @@ function Compare-RyujinFingerprint($approvedPath) {
 $approvedFile = Join-Path $env:ProgramData 'RyujinFix\approved-versions.json'
 $why = Compare-RyujinFingerprint $approvedFile
 if ($why) {
-    Write-ShimLog "NOT STARTING: $why. The shim only runs on the Armoury Crate builds it was installed for, so it can never block a future ASUS fix on port 1043. Run 1-Check.cmd; if the bugs are still there, re-run 2-Install.cmd."
+    Set-ShimStatus "OFF (version lock): $why. The shim only runs on the Armoury Crate builds it was installed for, so it can never block a future ASUS fix on port 1043. Run 1-Check.cmd; if the bugs are still there, re-run 2-Install.cmd."
     exit 0
 }
 foreach ($p in $cbPort, $httpPort) {
     $e = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
-    if ($e) { Write-ShimLog "Port $p already in use (pid $($e.OwningProcess)). Not starting."; exit 1 }
+    if ($e) { Set-ShimStatus "OFF: port $p already in use by pid $($e.OwningProcess). Not starting."; exit 1 }
 }
 $cb   = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $cbPort);   $cb.Start()
 $http = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $httpPort); $http.Start()
 Write-ShimLog "Started (pid $PID): callbacks 127.0.0.1:$cbPort, progress http://127.0.0.1:$httpPort/progress"
+Set-ShimStatus "RUNNING (pid $PID) since $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 
 $state = [ordered]@{ active = $false; pct = 0; done = 0; total = 0; elapsedSec = 0; callbacks = 0; updated = $null }
 $start = $null; $sr = $null; $curLog = $null
@@ -84,9 +100,10 @@ function Send-Http($c, $status, $body, $origin) {
     $h = [Text.Encoding]::ASCII.GetBytes($hdr); $ns = $c.GetStream(); $ns.Write($h, 0, $h.Length); if ($b.Length) { $ns.Write($b, 0, $b.Length) }; $ns.Flush()
 }
 
-$tick = 0
+$tick = 0; $errStreak = 0; $exitCode = 0; $reason = 'loop ended'
 try {
     while ($true) {
+      try {
         while ($cb.Pending()) {
             $c = $null
             try {
@@ -112,7 +129,7 @@ try {
             if (($tick++ % 250) -eq 0) { Open-SdkLog }
             if (($tick % 3000) -eq 0 -and -not $state.active) {
                 $why = Compare-RyujinFingerprint $approvedFile
-                if ($why) { Write-ShimLog "STEPPING ASIDE: $why. Ports released."; break }
+                if ($why) { Write-ShimLog "STEPPING ASIDE: $why. Ports released."; Set-ShimStatus "OFF (version lock): $why"; $reason = 'stepped aside (version lock)'; break }
             }
             if ($sr) {
                 while ($null -ne ($line = $sr.ReadLine())) {
@@ -130,9 +147,25 @@ try {
                 }
             }
         } catch { Write-ShimLog "log-follow error (ignored): $($_.Exception.Message)"; $sr = $null; $curLog = $null }
-        Start-Sleep -Milliseconds 20
+        $errStreak = 0
+      } catch {
+        # Anything unexpected in one pass is logged and survived; only a long run of failures stops the shim.
+        $errStreak++
+        Write-ShimLog "loop error $errStreak (ignored): $($_.Exception.Message) [line $($_.InvocationInfo.ScriptLineNumber)]"
+        if ($errStreak -ge 50) { $reason = 'too many consecutive errors'; $exitCode = 1; break }
+        Start-Sleep -Milliseconds 200
+      }
+      Start-Sleep -Milliseconds 20
     }
+} catch {
+    $reason = "CRASHED: $($_.Exception.GetType().Name): $($_.Exception.Message) [line $($_.InvocationInfo.ScriptLineNumber)]"; $exitCode = 1
 } finally {
-    $cb.Stop(); $http.Stop(); if ($sr) { $sr.Close() }
-    Write-ShimLog 'Stopped.'
+    try { $cb.Stop(); $http.Stop(); if ($sr) { $sr.Close() } } catch {}
+    if ($reason -like 'stepped aside*') { Write-ShimLog "Stopped: $reason." }
+    else {
+        Write-ShimLog "Stopped: $reason. The scheduled task's keep-alive starts it again within 5 minutes."
+        Set-ShimStatus "STOPPED at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'): $reason (restarts within 5 minutes)"
+    }
+    try { $mutex.ReleaseMutex() } catch {}
 }
+exit $exitCode

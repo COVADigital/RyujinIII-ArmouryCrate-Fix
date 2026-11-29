@@ -3,7 +3,8 @@
 #
 #   Fix 1  Media folder : creates the runtime folder the AIO SDK writes converted media to (missing -> error -1
 #                         at [cropImage]) and gives YOUR account Modify on that one folder only.
-#   Fix 2  Shim         : a small hidden PowerShell listener on 127.0.0.1:1043/1044 started at sign-in. Answers the
+#   Fix 2  Shim         : a small hidden PowerShell listener on 127.0.0.1:1043/1044 started at sign-in and kept alive
+#                         (re-checked every 5 minutes, restarted if it ever stopped). Answers the
 #                         SDK's progress callbacks instantly (removes ~2 s stall per callback) and serves progress.
 #   Fix 3  Overlay      : adds one <script> tag + one small JS file to the Ryujin page so the "0%" shows real progress.
 # Never touches fan/pump profiles, firmware, drivers, ASUS services, security software or the firewall.
@@ -23,6 +24,7 @@ if (-not $isAdmin) {
 }
 if (-not $User) { $User = (Get-CimInstance Win32_ComputerSystem).UserName; if (-not $User) { $User = [Security.Principal.WindowsIdentity]::GetCurrent().Name } }
 
+$FixVersion = '1.0.1'
 $Root     = Join-Path $env:ProgramData 'RyujinFix'
 $Bin      = Join-Path $Root 'bin'
 $Stamp    = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -63,9 +65,10 @@ function Write-Text($p, $text, $bom) { [IO.File]::WriteAllText($p, $text, (New-O
 
 $state = if (Test-Path $StateF) { Get-Content $StateF -Raw | ConvertFrom-Json } else { [pscustomobject]@{ installed = $null; user = $null; media = @(); overlay = @(); task = $null; backups = @() } }
 $state.installed = (Get-Date).ToString('o'); $state.user = $User
+$state | Add-Member -NotePropertyName version -NotePropertyValue $FixVersion -Force
 
 try {
-    Say "=== RyujinFix install  $Stamp  (for $User)" 'Cyan'
+    Say "=== RyujinFix $FixVersion install  $Stamp  (for $User)" 'Cyan'
     if (-not (Test-Path $adRoot)) { throw "Armoury Crate device framework not found at $adRoot. Nothing changed." }
     $sid = (New-Object Security.Principal.NTAccount($User)).Translate([Security.Principal.SecurityIdentifier]).Value
 
@@ -164,7 +167,7 @@ try {
             if (Get-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $tn -ErrorAction SilentlyContinue; if ($tn -ne $TaskName) { Unregister-ScheduledTask -TaskName $tn -Confirm:$false; Say "removed legacy task '$tn'" } }
         }
         Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'RyujinProgressShim\.ps1|ryujin-1043-shim\.ps1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-        Start-Sleep -Seconds 1
+        Start-Sleep -Seconds 2
         foreach ($port in 1043, 1044) { $l = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
             if ($l) { throw "Port $port is used by another program (pid $($l.OwningProcess)). The shim was not installed; other fixes are in place." } }
         $approved = Join-Path $Root 'approved-versions.json'
@@ -172,11 +175,17 @@ try {
         Get-RyujinFingerprint | ForEach-Object { Say "approved build: $($_.file)  v$($_.version)  $($_.length) bytes" }
         $shim = Join-Path $Bin 'RyujinProgressShim.ps1'
         $act  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $shim)
-        $trg  = New-ScheduledTaskTrigger -AtLogOn -User $User
+        # Two triggers: at sign-in, plus a keep-alive every 5 minutes. The shim is single-instance and the task uses
+        # IgnoreNew, so the keep-alive does nothing while the shim runs and restarts it within 5 minutes if it stopped.
+        $trgLogon = New-ScheduledTaskTrigger -AtLogOn -User $User
+        $trgAlive = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+        $trgAlive.Repetition.Duration = ''   # empty = repeat indefinitely (also survives reboots)
+        $trg  = @($trgLogon, $trgAlive)
         $prn  = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -RunLevel Limited
         $set  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
         Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Principal $prn -Settings $set -Force `
-            -Description 'Unofficial Ryujin III Armoury Crate fix: answers AIO SDK progress callbacks on 127.0.0.1:1043 and serves progress on 127.0.0.1:1044. Remove with Uninstall-RyujinFix.ps1.' | Out-Null
+            -Description 'Unofficial Ryujin III Armoury Crate fix: answers AIO SDK progress callbacks on 127.0.0.1:1043 and serves progress on 127.0.0.1:1044. Starts at sign-in; a 5-minute keep-alive restarts it if it stopped. Remove with Uninstall-RyujinFix.ps1.' | Out-Null
+        Say 'task: starts at sign-in + keep-alive every 5 minutes (restarts the shim if it ever stops)'
         $state.task = $TaskName
         Start-ScheduledTask -TaskName $TaskName; Start-Sleep -Seconds 4
         foreach ($port in 1043, 1044) { if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) { Say "listening on 127.0.0.1:$port" 'Green' } else { Say "WARNING: nothing on $port yet - see %LOCALAPPDATA%\RyujinFix\logs" 'Yellow' } }

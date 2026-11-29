@@ -98,6 +98,23 @@ Say "`n--- Fix installed: $(if ($t) { "yes (task state: $($t.State))" } else { '
 if ($t) {
     $why = Compare-RyujinFingerprint (Join-Path $env:ProgramData 'RyujinFix\approved-versions.json')
     Verdict (-not $why) 'Armoury Crate builds match the ones the fix was approved for' "version lock: $why. The shim stays off on purpose. If the issues above are still present, re-run 2-Install.cmd; if they're gone, ASUS fixed it - run 3-Uninstall.cmd."
+    if (-not $why) {
+        # Is the background helper actually running right now? (It serves a tiny JSON status on 1044.)
+        $alive = $null
+        try { $alive = Invoke-RestMethod -Uri 'http://127.0.0.1:1044/progress' -TimeoutSec 3 } catch {}
+        Verdict ([bool]$alive) "background helper is running (progress reports answered so far: $($alive.callbacks))" 'background helper is NOT running -> uploads are slow again and the overlay stays at 0%.'
+        if (-not $alive) {
+            Say '          To start it now: run  schtasks /run /tn "RyujinFix progress shim"  or sign out and back in.' 'Yellow'
+            Say '          With v1.0.1 or later it also restarts by itself within 5 minutes.' 'Yellow'
+        }
+        $keep = @($t.Triggers | Where-Object { $_.Repetition -and $_.Repetition.Interval })
+        Verdict ($keep.Count -gt 0) 'keep-alive is on (the helper is restarted within 5 minutes if it ever stops)' 'no keep-alive (installed with v1.0.0): if the helper stops, it stays off until you sign in again. Re-run 2-Install.cmd to add it.'
+    }
+    $logDir = Join-Path $env:LOCALAPPDATA 'RyujinFix\logs'
+    $st = Join-Path $logDir 'shim-status.txt'
+    if (Test-Path -LiteralPath $st) { Say "  helper status : $((Get-Content -LiteralPath $st -Raw).Trim())" }
+    $sl = Get-ChildItem -LiteralPath $logDir -Filter 'shim-2*.txt' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($sl) { $ln = Get-Content -LiteralPath $sl.FullName -Tail 1; if ($ln) { Say "  helper log    : $ln" } }
 }
 $rep = Join-Path $PSScriptRoot ('check-report-{0}.txt' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 try { $out | Set-Content -LiteralPath $rep -Encoding UTF8; Write-Host "`nSaved: $rep" } catch {}

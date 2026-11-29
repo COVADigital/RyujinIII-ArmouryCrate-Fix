@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 — 2026-11-29
+
+Self-healing background helper. Found during demo recording: the shim stopped after Armoury Crate was restarted, and stayed off until the next sign-in. Uploads went back to being slow and stuck at 0%.
+
+- **Keep-alive:** the scheduled task now also runs every 5 minutes. If the shim is running, nothing happens (single instance + `IgnoreNew`). If it stopped for any reason, it's back within 5 minutes, with no need to sign out or reboot.
+- **Single instance:** the shim holds a per-user named mutex, so extra starts exit immediately.
+- **Survives errors:** an unexpected error in one pass of the main loop is logged and skipped; only 50 in a row stop it. Any stop is logged with its reason (`Stopped: …` / `CRASHED: …`).
+- **Status file:** `%LOCALAPPDATA%\RyujinFix\logs\shim-status.txt` always holds the latest state (RUNNING / STOPPED / OFF (version lock)), and keep-alive retries don't create new log files.
+- **Checker:** `1-Check.cmd` now asks the helper directly whether it's running, shows whether the keep-alive is installed, and prints the status and last log line, with the one-line command to start it.
+- **Upgrade:** re-run `2-Install.cmd`. Your approved Armoury Crate builds, backups, overlay and media folder are kept.
+
 ## 1.0.0 — 2026-11-28
 
 First public version. Tested on ROG RYUJIN III EXTREME with Armoury Crate 6.7.6.0, ASUS Framework 4.2.6.0, AIOFan SDK 3.00.36 / HAL 1.5.10.0, Windows 11.
