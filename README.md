@@ -20,6 +20,12 @@
 
 <sub>Same test picture, same PC. The "before" clip is cut short: the real wait was about 30 seconds.</sub>
 
+<br><br>
+
+<a href="docs/media/explainer.mp4"><img src="docs/images/explainer-poster.jpg" alt="Watch the 1 minute 41 second narrated explainer: what the bug is, why it happens, what the fix changes, how to install it and who it's for" width="640"></a>
+
+<sub>New here? The narrated explainer covers the bug, the cause, the fix, installing and safety in under two minutes. Captions included.</sub>
+
 </div>
 
 <br>
