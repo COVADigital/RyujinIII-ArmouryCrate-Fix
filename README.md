@@ -1,4 +1,16 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="Ryujin III Armoury Crate LCD upload fix: uploads work again, up to 20x faster, real upload progress" width="100%">
+</p>
+
 # ROG Ryujin III + Armoury Crate: fix for failed LCD uploads, slow transfers, and the stuck "0%"
+
+<p align="center">
+  <a href="https://github.com/COVADigital/RyujinIII-ArmouryCrate-Fix/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/COVADigital/RyujinIII-ArmouryCrate-Fix?color=ff2840&label=release"></a>
+  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0b0c10?logo=windows&logoColor=white">
+  <img alt="PowerShell 5.1+" src="https://img.shields.io/badge/PowerShell-5.1%2B-0b0c10?logo=powershell&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0c10"></a>
+  <img alt="Unofficial, not affiliated with ASUS" src="https://img.shields.io/badge/unofficial-not%20affiliated%20with%20ASUS-555">
+</p>
 
 **Unofficial community workaround. Not made, tested or endorsed by ASUS.** It changes only what's described below. All changes are logged and reversible with the included uninstaller. Please read the scripts before running them. They're plain PowerShell and short.
 
@@ -24,6 +36,8 @@ Run **`1-Check.cmd`** first. It's read-only, changes nothing, needs no admin, an
 Other Ryujin III models are detected automatically (any device page named `ROG RYUJIN…`), but only the EXTREME was tested. The installer checks what it finds and skips anything that doesn't look as expected.
 
 ## What's broken, and why
+
+![How the bug and the fix work](docs/images/how-it-works.png)
 
 ### Bug 1: uploads fail instantly (error -1 at `[cropImage]`)
 
@@ -58,6 +72,8 @@ Measured on a real system:
 | Pause after each progress report | **~2,230 ms** | 6–52 ms |
 | 48,796-byte JPG, data transfer | ~25.5 s | **1.15 s** |
 | Refused connect to 127.0.0.1:1043 | 2,033–2,059 ms | n/a (answered) |
+
+![Measured upload times before and after the fix](docs/images/speed-comparison.png)
 
 ### Bug 3: the overlay stays at 0%
 
