@@ -8,7 +8,7 @@
 ## Unreleased – Docs
 
 - **README redesign** for non-technical readers: before/after hero, symptom checklist, "Fix it in 5 steps" with a screen recording per step, plain-language explanation, safety summary, and an after-update decision tree. Diagrams: Mermaid (upload sequence, helper lifecycle, after-update flow) and two diagram-design figures (what the fix changes; upload path as observed).
-- **Explainer video:** a narrated, captioned 1:41 overview (`docs/media/explainer.mp4`, 1080p, about 6 MB), linked from the README by a poster image under the hero clip.
+- **Explainer video:** a narrated, captioned 1:41 overview (`docs/media/explainer.mp4`, 1080p, about 6 MB), playing inline in the README under the hero clip.
 - **New `docs/WALKTHROUGH.md`:** the full recorded walkthrough on one page.
 - **`docs/TECHNICAL-NOTES.md`** restructured with the architecture diagram and an evidence chain; now also holds the per-bug detail that moved out of the README.
 - **`SECURITY.md`:** a table of every change (path, what, why, how it's undone).
