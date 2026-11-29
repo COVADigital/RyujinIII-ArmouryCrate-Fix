@@ -12,7 +12,7 @@
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0c10"></a>
 <img alt="Unofficial, not affiliated with ASUS" src="https://img.shields.io/badge/unofficial-not%20affiliated%20with%20ASUS-555">
 
-[Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [FAQ](#faq) · [Uninstall](#uninstall)
+[Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [Something not right?](#something-not-right) · [FAQ](#faq) · [Uninstall](#uninstall)
 
 <br>
 
@@ -199,6 +199,29 @@ It's small, local and reversible, but it does change a few things under `Program
 - **Backed up.** Cooler settings are copied and hash-checked before anything changes. The original Ryujin page file is backed up too.
 - **Fully reversible.** `3-Uninstall.cmd` removes everything the installer added. See [Uninstall](#uninstall).
 
+What `2-Install.cmd` checks before each change:
+
+```mermaid
+flowchart TD
+    A["Run 2-Install.cmd"] --> B{"Armoury Crate and a Ryujin page found, no upload running?"}
+    B -->|No| X["Stops. Nothing changed"]
+    B -->|Yes| C["Back up cooler settings and check every copy's SHA-256"]
+    C -->|"A copy doesn't match"| X
+    C --> D["Media folder: create it if missing, give you Modify on that one folder"]
+    D --> E{"Ryujin page laid out as expected?"}
+    E -->|No| F["Overlay skipped, page left as is"]
+    E -->|Yes| G["Back up index.html, add one script tag, check it. If the check fails, the backup is put back"]
+    F --> H{"Ports 1043 and 1044 free?"}
+    G --> H
+    H -->|No| Y["Stops. Helper not installed, the folder and overlay stay"]
+    H -->|Yes| I["Record the approved ASUS builds (version lock)"]
+    I --> J["Create the task: at sign-in plus keep-alive, runs as you"]
+    J --> K["Start the helper and check it listens"]
+    K --> L["Done. Restart Armoury Crate"]
+    classDef stop fill:#3a0d12,stroke:#ff2840,color:#ffffff
+    class X,Y stop
+```
+
 How the helper behaves over time:
 
 ```mermaid
@@ -295,6 +318,31 @@ Drop `fps=12,` to keep the original frame rate. Use 640×480 (4:3) so the crop b
 - **Built-in animations upload instantly**, because they're already stored on the cooler. Only your own media goes through the slow path.
 - **Try the samples:** `samples\ryujin-test.jpg` (640×480 picture) and `samples\ryujin-test-loop.mp4` (4-second 640×480 clip at 15 fps, the format that uploads fastest).
 - **Don't interrupt an upload.** Don't switch pages, close Armoury Crate, or stop ASUS services while it runs: the transfer starts again from zero.
+
+---
+
+## Something not right?
+
+Start from what you see. `1-Check.cmd` names the exact problem in a yellow `[ISSUE]` line.
+
+```mermaid
+flowchart TD
+    S{"What do you see?"}
+    S -->|"Upload fails straight away, error -1"| M["1-Check: media folder MISSING"]
+    M --> R["Re-run 2-Install.cmd"]
+    S -->|"Uploads are fast, counter stays at 0%"| A["Close Armoury Crate completely (tray icon, Exit) and open it again"]
+    A -->|"Still 0%"| O["1-Check: overlay installed : False"]
+    O --> R
+    S -->|"Slow again and stuck at 0%"| C["Run 1-Check.cmd"]
+    C -->|"background helper is NOT running"| T["Wait up to 5 min for the keep-alive, or run schtasks /run /tn #quot;RyujinFix progress shim#quot;"]
+    C -->|"version lock: builds changed"| U["Armoury Crate was updated: see After an Armoury Crate update"]
+    C -->|"no keep-alive"| R
+    S -->|"A PowerShell or Terminal window for the helper"| W["Installed before v1.0.2: minimize it, don't close it"]
+    W --> R
+    R --> D["Restart Armoury Crate and upload samples\ryujin-test.jpg"]
+```
+
+Still stuck? [Open an issue](https://github.com/COVADigital/RyujinIII-ArmouryCrate-Fix/issues/new?template=bug_report.md) and attach the `check-report-*.txt` that `1-Check.cmd` saved. It contains your PC name, user name and local paths, so look it over first.
 
 ---
 
