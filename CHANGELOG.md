@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased – Checker
+
+- **Checker:** no longer prints a red `Sort-Object … "StartTime": "Access is denied"` error when run without admin rights while Armoury Crate runs elevated. In that case it skips the "started after the overlay" check quietly, as intended.
+- Only `Test-RyujinIssue.ps1` changed; no reinstall needed.
+
 ## Unreleased – Docs
 
 - **README redesign** for non-technical readers: before/after hero, symptom checklist, "Fix it in 5 steps" with a screen recording per step, plain-language explanation, safety summary, and an after-update decision tree. Diagrams: Mermaid (upload sequence, helper lifecycle, after-update flow) and two diagram-design figures (what the fix changes; upload path as observed).
