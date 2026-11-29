@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload path as observed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Skin: RyujinIII-ArmouryCrate-Fix (ROG red on dark). paper #0b0c10, ink #f2f3f5,
+       muted #b8bcc8, soft #8f95a3, accent #ff2840 (5.2:1 on paper), link #6ea8ff */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #0b0c10; --color-ink: #f2f3f5; --color-muted: #b8bcc8; --color-accent: #ff2840;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1080px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · RyujinIII-ArmouryCrate-Fix</p>
+    <h1>Upload path as observed (no fix)</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1080 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">Upload path as observed (no fix)</title>
+        <desc id="architecture-desc">The Ryujin page talks to the ASUS Framework on port 1042, which starts the AIO SDK; the SDK sends media through the HAL to the cooler over USB and posts every progress step to 127.0.0.1:1043, a port the Framework declares but never listens on, so each report waits about 2 seconds while the real percentage only reaches the SDK log.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8bcc8"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff2840"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6ea8ff"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#0b0c10"/>
+
+        <!-- Arrows (before nodes) -->
+        <line x1="200" y1="72" x2="256" y2="72" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <line x1="408" y1="72" x2="464" y2="72" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <line x1="616" y1="72" x2="672" y2="72" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <line x1="824" y1="72" x2="880" y2="72" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+
+        <!-- Framework declares 1043 but never binds it -->
+        <line x1="332" y1="104" x2="332" y2="216" stroke="#b8bcc8" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="340" y="154" width="68" height="12" rx="2" fill="#0b0c10"/>
+        <text x="374" y="163" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">DECLARED ONLY</text>
+
+        <!-- Headline: every progress report goes to the dead port -->
+        <path d="M 516,104 V 240 Q 516,248 508,248 H 408" fill="none" stroke="#ff2840" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="440" y="154" width="68" height="12" rx="2" fill="#0b0c10"/>
+        <text x="474" y="163" fill="#ff2840" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">CMD 31 /ALERT</text>
+        <rect x="424" y="228" width="68" height="12" rx="2" fill="#0b0c10"/>
+        <text x="458" y="237" fill="#ff2840" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">~2 S REFUSED</text>
+
+        <!-- The real percentage only reaches the SDK log -->
+        <path d="M 564,104 V 240 Q 564,248 572,248 H 672" fill="none" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="592" y="228" width="56" height="12" rx="2" fill="#0b0c10"/>
+        <text x="620" y="237" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">WRITES N%</text>
+
+        <!-- Row 1 nodes -->
+        <rect x="48" y="40" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="48" y="40" width="152" height="64" rx="6" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <rect x="56" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.40)" stroke-width="0.8"/>
+        <text x="70" y="55" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="124" y="76" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ryujin page</text>
+        <text x="124" y="92" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">WebView · View\7115</text>
+
+        <rect x="256" y="40" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="256" y="40" width="152" height="64" rx="6" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <rect x="264" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.40)" stroke-width="0.8"/>
+        <text x="278" y="55" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <text x="332" y="76" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ASUS Framework</text>
+        <text x="332" y="92" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">listens on :1042 only</text>
+
+        <rect x="464" y="40" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="464" y="40" width="152" height="64" rx="6" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <rect x="472" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.40)" stroke-width="0.8"/>
+        <text x="486" y="55" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DLL</text>
+        <text x="540" y="76" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AIO SDK 3.00.36</text>
+        <text x="540" y="92" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ArmouryAIOSDK.dll</text>
+
+        <rect x="672" y="40" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="672" y="40" width="152" height="64" rx="6" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <rect x="680" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.40)" stroke-width="0.8"/>
+        <text x="694" y="55" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HAL</text>
+        <text x="748" y="76" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AIO HAL 1.5.10.0</text>
+        <text x="748" y="92" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">AacAIOFanHal</text>
+
+        <rect x="880" y="40" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="880" y="40" width="152" height="64" rx="6" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <rect x="888" y="46" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.30)" stroke-width="0.8"/>
+        <text x="902" y="55" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HW</text>
+        <text x="956" y="76" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ryujin III</text>
+        <text x="956" y="92" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">USB · WinUSB + HID</text>
+
+        <!-- Row 2: the dead port (focal) and the log -->
+        <rect x="256" y="216" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="256" y="216" width="152" height="64" rx="6" fill="rgba(255,40,64,0.10)" stroke="#ff2840" stroke-width="1.2"/>
+        <rect x="264" y="222" width="32" height="12" rx="2" fill="transparent" stroke="rgba(255,40,64,0.50)" stroke-width="0.8"/>
+        <text x="280" y="231" fill="#ff2840" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PORT</text>
+        <text x="332" y="252" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">127.0.0.1:1043</text>
+        <text x="332" y="268" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">nothing listens</text>
+
+        <rect x="672" y="216" width="152" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="672" y="216" width="152" height="64" rx="6" fill="rgba(242,243,245,0.05)" stroke="#b8bcc8" stroke-width="1"/>
+        <rect x="680" y="222" width="28" height="12" rx="2" fill="transparent" stroke="rgba(184,188,200,0.40)" stroke-width="0.8"/>
+        <text x="694" y="231" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LOG</text>
+        <text x="748" y="252" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AIOFanSDK log</text>
+        <text x="748" y="268" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">TransProgressEvent N%</text>
+
+        <!-- Legend -->
+        <line x1="32" y1="312" x2="1048" y2="312" stroke="rgba(242,243,245,0.10)" stroke-width="0.8"/>
+        <text x="32" y="340" fill="#b8bcc8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <line x1="104" y1="336" x2="132" y2="336" stroke="#ff2840" stroke-width="1.2"/>
+        <text x="140" y="340" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Each progress report waits ~2 s on a refused connect</text>
+        <line x1="420" y1="336" x2="448" y2="336" stroke="#b8bcc8" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="456" y="340" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Port declared in modules\aio\index.js, never opened</text>
+        <rect x="736" y="330" width="20" height="12" rx="2" fill="rgba(242,243,245,0.05)" stroke="#b8bcc8" stroke-width="1"/>
+        <text x="764" y="340" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Where the real % ends up (read-only)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
