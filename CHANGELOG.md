@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased – Docs
+
+- **README redesign** for non-technical readers: before/after hero, symptom checklist, "Fix it in 5 steps" with a screen recording per step, plain-language explanation, safety summary, and an after-update decision tree. Diagrams: Mermaid (upload sequence, helper lifecycle, after-update flow) and two diagram-design figures (what the fix changes; upload path as observed).
+- **New `docs/WALKTHROUGH.md`:** the full recorded walkthrough on one page.
+- **`docs/TECHNICAL-NOTES.md`** restructured with the architecture diagram and an evidence chain; now also holds the per-bug detail that moved out of the README.
+- **`SECURITY.md`:** a table of every change (path, what, why, how it's undone).
+- **Media:** optimized recordings in `docs/media/` (each under 4 MB, personal details blurred). `Assets/`, `docs/media/`, `docs/images/` and `docs/diagrams/` are excluded from release zips via `.gitattributes`.
+- No change to the scripts; no reinstall needed.
+
 ## 1.0.5 — 2026-11-29
 
 - **"Restart Armoury Crate" after installing.** Armoury Crate keeps the Ryujin page loaded in memory, so switching to Dashboard and back doesn't load the overlay. The installer now ends with a highlighted reminder to close and reopen Armoury Crate (window stays up 20 s), and the README steps say the same.
