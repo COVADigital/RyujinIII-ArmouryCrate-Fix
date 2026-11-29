@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What the fix changes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Skin: RyujinIII-ArmouryCrate-Fix (ROG red on dark). paper #0b0c10, ink #f2f3f5,
+       muted #b8bcc8, soft #8f95a3, accent #ff2840 (5.2:1 on paper), link #6ea8ff */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #0b0c10; --color-ink: #f2f3f5; --color-muted: #b8bcc8; --color-accent: #ff2840;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+      letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 920px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · RyujinIII-ArmouryCrate-Fix</p>
+    <h1>What the fix changes</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 72 920 568" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fix-map-title fix-map-desc">
+        <title id="fix-map-title">What the fix changes</title>
+        <desc id="fix-map-desc">Armoury Crate's page, Framework and AIO SDK stay as ASUS shipped them except for one script tag on the page; the fix adds a loopback helper that answers the SDK's progress reports on port 1043 and feeds the real percentage to the page on port 1044, plus the media folder the SDK saves into.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8bcc8"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff2840"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6ea8ff"/></marker>
+        </defs>
+
+        <rect x="0" y="72" width="920" height="568" fill="#0b0c10"/>
+
+        <!-- Zones -->
+        <rect x="56" y="96" width="248" height="336" rx="8" fill="rgba(242,243,245,0.02)" stroke="rgba(242,243,245,0.10)" stroke-width="0.8"/>
+        <rect x="68" y="100" width="128" height="12" rx="2" fill="#0b0c10"/>
+        <text x="132" y="109" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ASUS · UNCHANGED</text>
+
+        <rect x="616" y="320" width="264" height="240" rx="8" fill="rgba(242,243,245,0.02)" stroke="rgba(242,243,245,0.10)" stroke-width="0.8"/>
+        <rect x="628" y="324" width="112" height="12" rx="2" fill="#0b0c10"/>
+        <text x="684" y="333" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ADDED BY THE FIX</text>
+
+        <!-- Arrows (before nodes) -->
+        <line x1="180" y1="192" x2="180" y2="240" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="188" y="210" width="52" height="12" rx="2" fill="#0b0c10"/>
+        <text x="214" y="219" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP · WS</text>
+
+        <line x1="180" y1="304" x2="180" y2="352" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="188" y="322" width="40" height="12" rx="2" fill="#0b0c10"/>
+        <text x="208" y="331" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">STARTS</text>
+
+        <line x1="180" y1="416" x2="180" y2="480" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="188" y="444" width="56" height="12" rx="2" fill="#0b0c10"/>
+        <text x="216" y="453" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">USB · 4 KB</text>
+
+        <!-- Headline path: SDK progress report answered instantly -->
+        <line x1="280" y1="373" x2="640" y2="373" stroke="#ff2840" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+        <rect x="420" y="353" width="80" height="12" rx="2" fill="#0b0c10"/>
+        <text x="460" y="362" fill="#ff2840" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PROGRESS :1043</text>
+
+        <!-- SDK saves converted media into the folder -->
+        <path d="M 280,395 H 452 Q 460,395 460,403 V 496 Q 460,504 468,504 H 640" fill="none" stroke="#b8bcc8" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="468" y="444" width="64" height="12" rx="2" fill="#0b0c10"/>
+        <text x="500" y="453" fill="#8f95a3" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SAVES MEDIA</text>
+
+        <!-- Helper feeds the real percentage to the page -->
+        <path d="M 748,352 V 168 Q 748,160 740,160 H 280" fill="none" stroke="#6ea8ff" stroke-width="1" marker-end="url(#arrow-link)"/>
+        <rect x="472" y="140" width="80" height="12" rx="2" fill="#0b0c10"/>
+        <text x="512" y="149" fill="#6ea8ff" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">REAL % · :1044</text>
+
+        <!-- Nodes -->
+        <!-- Ryujin page (ASUS, one script tag added) -->
+        <rect x="80" y="128" width="200" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="80" y="128" width="200" height="64" rx="6" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <rect x="88" y="134" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.30)" stroke-width="0.8"/>
+        <text x="102" y="143" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="180" y="164" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ryujin page</text>
+        <text x="180" y="180" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+1 &lt;script&gt; tag (overlay)</text>
+
+        <!-- ASUS Framework -->
+        <rect x="80" y="240" width="200" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="80" y="240" width="200" height="64" rx="6" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <rect x="88" y="246" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.30)" stroke-width="0.8"/>
+        <text x="102" y="255" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <text x="180" y="276" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">ASUS Framework</text>
+        <text x="180" y="292" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">127.0.0.1:1042</text>
+
+        <!-- AIO SDK -->
+        <rect x="80" y="352" width="200" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="80" y="352" width="200" height="64" rx="6" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <rect x="88" y="358" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.30)" stroke-width="0.8"/>
+        <text x="102" y="367" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DLL</text>
+        <text x="180" y="388" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AIO SDK</text>
+        <text x="180" y="404" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ArmouryAIOSDK.dll</text>
+
+        <!-- Cooler -->
+        <rect x="80" y="480" width="200" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="80" y="480" width="200" height="64" rx="6" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <rect x="88" y="486" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.30)" stroke-width="0.8"/>
+        <text x="102" y="495" fill="#8f95a3" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HW</text>
+        <text x="180" y="516" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ryujin III LCD</text>
+        <text x="180" y="532" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">~60 ms per 4 KB write</text>
+
+        <!-- Helper (focal) -->
+        <rect x="640" y="352" width="216" height="72" rx="6" fill="#0b0c10"/>
+        <rect x="640" y="352" width="216" height="72" rx="6" fill="rgba(255,40,64,0.10)" stroke="#ff2840" stroke-width="1.2"/>
+        <rect x="648" y="358" width="28" height="12" rx="2" fill="transparent" stroke="rgba(255,40,64,0.50)" stroke-width="0.8"/>
+        <text x="662" y="367" fill="#ff2840" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">NEW</text>
+        <text x="748" y="384" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">RyujinFix helper</text>
+        <text x="748" y="400" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">127.0.0.1 :1043 · :1044</text>
+        <text x="748" y="414" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">no window · sign-in + every 5 min</text>
+
+        <!-- Media folder (created by the fix) -->
+        <rect x="640" y="472" width="216" height="64" rx="6" fill="#0b0c10"/>
+        <rect x="640" y="472" width="216" height="64" rx="6" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <rect x="648" y="478" width="28" height="12" rx="2" fill="transparent" stroke="rgba(242,243,245,0.40)" stroke-width="0.8"/>
+        <text x="662" y="487" fill="#b8bcc8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DIR</text>
+        <text x="748" y="508" fill="#f2f3f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Media folder</text>
+        <text x="748" y="524" fill="#b8bcc8" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">created if missing · you can write</text>
+
+        <!-- Legend -->
+        <line x1="32" y1="584" x2="888" y2="584" stroke="rgba(242,243,245,0.10)" stroke-width="0.8"/>
+        <text x="32" y="612" fill="#b8bcc8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <rect x="104" y="602" width="20" height="12" rx="2" fill="rgba(242,243,245,0.03)" stroke="rgba(242,243,245,0.30)" stroke-width="1"/>
+        <text x="132" y="612" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">ASUS, as shipped</text>
+        <rect x="248" y="602" width="20" height="12" rx="2" fill="rgba(242,243,245,0.06)" stroke="#f2f3f5" stroke-width="1"/>
+        <text x="276" y="612" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Added by the fix</text>
+        <line x1="392" y1="608" x2="420" y2="608" stroke="#ff2840" stroke-width="1.2"/>
+        <text x="428" y="612" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Answered in ms instead of ~2 s</text>
+        <line x1="604" y1="608" x2="632" y2="608" stroke="#6ea8ff" stroke-width="1"/>
+        <text x="640" y="612" fill="#b8bcc8" font-size="9" font-family="'Geist', system-ui, sans-serif">Loopback only, read by the Armoury Crate page</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
