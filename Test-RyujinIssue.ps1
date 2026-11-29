@@ -75,7 +75,7 @@ foreach ($p in $pages) {
         # The page only picks up the overlay when Armoury Crate starts. If Armoury Crate was already running when the
         # hook was added, the counter stays at 0% until it is restarted (switching pages does not reload it).
         $hooked = (Get-Item -LiteralPath (Join-Path $p.Dir 'index.html')).LastWriteTime
-        $acp = Get-Process -Name 'ArmouryCrate' -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1
+        $acp = Get-Process -Name 'ArmouryCrate' -ErrorAction SilentlyContinue | Sort-Object { try { $_.StartTime } catch { $null } } | Select-Object -First 1  # StartTime is access-denied without admin when Armoury Crate runs elevated
         if ($acp -and $acp.StartTime) {
             Verdict ($acp.StartTime -gt $hooked) 'Armoury Crate was started after the overlay was installed (counter will show)' "Armoury Crate has been running since $($acp.StartTime.ToString('HH:mm')), before the overlay was installed at $($hooked.ToString('HH:mm')). Close Armoury Crate completely and open it again, or the counter stays at 0%."
         }
