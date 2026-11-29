@@ -6,6 +6,20 @@
 # The media folder itself is never deleted (it may contain your uploaded media).
 param([switch]$RemoveMediaPermission, [switch]$RemoveBackups)
 $ErrorActionPreference = 'Stop'
+function Wait-Close([int]$sec = 10) {
+    # Keep the summary on screen for a few seconds, then close by itself (Enter closes it right away).
+    if ($Host.Name -ne 'ConsoleHost') { return }
+    try {
+        for ($i = $sec; $i -gt 0; $i--) {
+            Write-Host -NoNewline ("`rClosing in {0,2} s (press Enter to close now)" -f $i)
+            for ($k = 0; $k -lt 10; $k++) {
+                if ([Console]::KeyAvailable) { [void][Console]::ReadKey($true); Write-Host ''; return }
+                Start-Sleep -Milliseconds 100
+            }
+        }
+        Write-Host ''
+    } catch { Start-Sleep -Seconds $sec }
+}
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
     $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`""); if ($RemoveMediaPermission) { $a += '-RemoveMediaPermission' }; if ($RemoveBackups) { $a += '-RemoveBackups' }
@@ -46,4 +60,4 @@ try {
     Remove-Item $StateF, (Join-Path $Root 'approved-versions.json') -Force -ErrorAction SilentlyContinue
     Write-Host "`nUninstalled. Reopen the Ryujin page (or restart Armoury Crate) to drop the overlay." -ForegroundColor Cyan
 } catch { Write-Host "STOPPED: $($_.Exception.Message)" -ForegroundColor Red }
-finally { if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Press Enter to close' | Out-Null } }
+finally { Wait-Close 10 }

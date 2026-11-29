@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 — 2026-11-29
+
+- Installer and uninstaller windows now **close by themselves after 10 seconds**, with a visible countdown. Press Enter to close sooner. Before, they waited for Enter indefinitely.
+
 ## 1.0.2 — 2026-11-29
 
 - **No window, ever.** The helper now starts inside Windows' headless console host (`conhost.exe --headless`). Before, on Windows 11 with Windows Terminal as the default terminal, `-WindowStyle Hidden` was ignored and a PowerShell window stayed open (closing it stopped the helper until the keep-alive restarted it). Older Windows builds fall back to the previous hidden-window launch.

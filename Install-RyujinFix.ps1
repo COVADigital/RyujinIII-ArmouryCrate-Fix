@@ -24,7 +24,7 @@ if (-not $isAdmin) {
 }
 if (-not $User) { $User = (Get-CimInstance Win32_ComputerSystem).UserName; if (-not $User) { $User = [Security.Principal.WindowsIdentity]::GetCurrent().Name } }
 
-$FixVersion = '1.0.2'
+$FixVersion = '1.0.3'
 $Root     = Join-Path $env:ProgramData 'RyujinFix'
 $Bin      = Join-Path $Root 'bin'
 $Stamp    = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -56,6 +56,20 @@ function Compare-RyujinFingerprint($approvedPath) {
         }
     }
     $null
+}
+function Wait-Close([int]$sec = 10) {
+    # Keep the summary on screen for a few seconds, then close by itself (Enter closes it right away).
+    if ($Host.Name -ne 'ConsoleHost') { return }
+    try {
+        for ($i = $sec; $i -gt 0; $i--) {
+            Write-Host -NoNewline ("`rClosing in {0,2} s (press Enter to close now)" -f $i)
+            for ($k = 0; $k -lt 10; $k++) {
+                if ([Console]::KeyAvailable) { [void][Console]::ReadKey($true); Write-Host ''; return }
+                Start-Sleep -Milliseconds 100
+            }
+        }
+        Write-Host ''
+    } catch { Start-Sleep -Seconds $sec }
 }
 $log = New-Object System.Collections.Generic.List[string]
 function Say($s, $c = 'Gray') { $log.Add([string]$s); Write-Host $s -ForegroundColor $c }
@@ -208,5 +222,5 @@ try {
     $state | ConvertTo-Json -Depth 5 | Set-Content $StateF -Encoding UTF8
     $rep = Join-Path $Root "install-log-$Stamp.txt"; $log | Set-Content $rep -Encoding UTF8
     Write-Host "Log: $rep"
-    if ($Host.Name -eq 'ConsoleHost') { Read-Host 'Press Enter to close' | Out-Null }
+    Wait-Close 10
 }
