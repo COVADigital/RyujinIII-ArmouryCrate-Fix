@@ -12,7 +12,7 @@
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0c10"></a>
 <img alt="Unofficial, not affiliated with ASUS" src="https://img.shields.io/badge/unofficial-not%20affiliated%20with%20ASUS-555">
 
-[▶ Watch the explainer](docs/media/explainer.mp4) · [Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [Something not right?](#something-not-right) · [FAQ](#faq) · [Uninstall](#uninstall)
+[▶ Watch the explainer](https://github.com/user-attachments/assets/dcb71af9-c136-46ff-8c32-ed08f3a5531d) · [Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [Something not right?](#something-not-right) · [FAQ](#faq) · [Uninstall](#uninstall)
 
 <br>
 
@@ -22,7 +22,7 @@
 
 <br><br>
 
-<a href="docs/media/explainer.mp4"><img src="docs/images/explainer-poster.jpg" alt="Watch the 1 minute 41 second narrated explainer: what the bug is, why it happens, what the fix changes, how to install it and who it's for" width="640"></a>
+https://github.com/user-attachments/assets/dcb71af9-c136-46ff-8c32-ed08f3a5531d
 
 <sub>New here? The narrated explainer covers the bug, the cause, the fix, installing and safety in under two minutes. Captions included.</sub>
 
