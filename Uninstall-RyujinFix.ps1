@@ -58,6 +58,6 @@ try {
     if ($RemoveBackups) { Remove-Item (Join-Path $Root 'backup') -Recurse -Force -ErrorAction SilentlyContinue; Write-Host 'deleted backups' }
     else { Write-Host "config backups kept in $(Join-Path $Root 'backup')" }
     Remove-Item $StateF, (Join-Path $Root 'approved-versions.json') -Force -ErrorAction SilentlyContinue
-    Write-Host "`nUninstalled. Reopen the Ryujin page (or restart Armoury Crate) to drop the overlay." -ForegroundColor Cyan
+    Write-Host "`nUninstalled. Close Armoury Crate completely and open it again to drop the overlay." -ForegroundColor Cyan
 } catch { Write-Host "STOPPED: $($_.Exception.Message)" -ForegroundColor Red }
 finally { Wait-Close 10 }

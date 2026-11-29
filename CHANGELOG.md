@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5 — 2026-11-29
+
+- **"Restart Armoury Crate" after installing.** Armoury Crate keeps the Ryujin page loaded in memory, so switching to Dashboard and back doesn't load the overlay. The installer now ends with a highlighted reminder to close and reopen Armoury Crate (window stays up 20 s), and the README steps say the same.
+- **Checker:** warns when Armoury Crate has been running since before the overlay was installed (the cause of "fast uploads but still 0%").
+- Uninstaller message updated the same way.
+
 ## 1.0.4 — 2026-11-29
 
 - **Test samples:** `samples/ryujin-test.jpg` (640×480, 57 KB) and `samples/ryujin-test-loop.mp4` (4 s, 640×480, 15 fps). The install steps now use the JPG as the standard check: about 3 seconds with the counter climbing when the fix is active, versus about 30 seconds stuck at 0% without it.

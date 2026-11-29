@@ -71,6 +71,15 @@ foreach ($p in $pages) {
     }
     $hasOverlay = (Get-Content (Join-Path $p.Dir 'index.html') -Raw) -match 'RyujinProgressOverlay\.js'
     Say "  overlay installed : $hasOverlay"
+    if ($hasOverlay) {
+        # The page only picks up the overlay when Armoury Crate starts. If Armoury Crate was already running when the
+        # hook was added, the counter stays at 0% until it is restarted (switching pages does not reload it).
+        $hooked = (Get-Item -LiteralPath (Join-Path $p.Dir 'index.html')).LastWriteTime
+        $acp = Get-Process -Name 'ArmouryCrate' -ErrorAction SilentlyContinue | Sort-Object StartTime | Select-Object -First 1
+        if ($acp -and $acp.StartTime) {
+            Verdict ($acp.StartTime -gt $hooked) 'Armoury Crate was started after the overlay was installed (counter will show)' "Armoury Crate has been running since $($acp.StartTime.ToString('HH:mm')), before the overlay was installed at $($hooked.ToString('HH:mm')). Close Armoury Crate completely and open it again, or the counter stays at 0%."
+        }
+    }
 }
 
 Say "`n--- Progress callback port (the transfer-stall / 0% bug)"

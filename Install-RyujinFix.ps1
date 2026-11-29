@@ -24,7 +24,7 @@ if (-not $isAdmin) {
 }
 if (-not $User) { $User = (Get-CimInstance Win32_ComputerSystem).UserName; if (-not $User) { $User = [Security.Principal.WindowsIdentity]::GetCurrent().Name } }
 
-$FixVersion = '1.0.3'
+$FixVersion = '1.0.5'
 $Root     = Join-Path $env:ProgramData 'RyujinFix'
 $Bin      = Join-Path $Root 'bin'
 $Stamp    = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -215,12 +215,18 @@ try {
         foreach ($port in 1043, 1044) { if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) { Say "listening on 127.0.0.1:$port" 'Green' } else { Say "WARNING: nothing on $port yet - see %LOCALAPPDATA%\RyujinFix\logs" 'Yellow' } }
     }
 
-    Say "`nDONE. Reopen the Ryujin page in Armoury Crate (Dashboard -> click the cooler) to load the overlay." 'Cyan'
+    Say "`nDONE." 'Cyan'
+    Say '  +------------------------------------------------------------------+' 'Yellow'
+    Say '  |  NEXT: fully CLOSE Armoury Crate and open it again.               |' 'Yellow'
+    Say '  |  (tray icon -> Exit, or close it and wait 10 s, then reopen)      |' 'Yellow'
+    Say '  |  The progress counter only loads when Armoury Crate starts.       |' 'Yellow'
+    Say '  |  Switching to Dashboard and back is NOT enough.                   |' 'Yellow'
+    Say '  +------------------------------------------------------------------+' 'Yellow'
 } catch {
     Say "STOPPED: $($_.Exception.Message)" 'Red'
 } finally {
     $state | ConvertTo-Json -Depth 5 | Set-Content $StateF -Encoding UTF8
     $rep = Join-Path $Root "install-log-$Stamp.txt"; $log | Set-Content $rep -Encoding UTF8
     Write-Host "Log: $rep"
-    Wait-Close 10
+    Wait-Close 20
 }

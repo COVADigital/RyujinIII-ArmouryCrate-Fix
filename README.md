@@ -104,14 +104,14 @@ Same root cause. Because nothing receives those reports, nothing ever passes the
 
 **Not touched:** fan/pump curves and profiles, firmware, drivers, ASUS services or DLLs, antivirus, Windows Firewall, or any other ASUS page.
 
-After installing, **reopen the Ryujin page** (Dashboard, then click the cooler) so it loads the overlay.
+After installing, **close Armoury Crate completely and open it again** (tray icon → Exit, then reopen). The overlay only loads when Armoury Crate starts; switching to Dashboard and back to the cooler is not enough. The uploads get faster right away either way.
 
 ## Install
 
 1. Download the repository as a zip (**Code → Download ZIP**, or from Releases), then right-click the zip → **Properties** → tick **Unblock**, before extracting.
 2. Run `1-Check.cmd` and read the result.
 3. Run `2-Install.cmd`, approve the admin prompt, and read the summary. A log is saved in `C:\ProgramData\RyujinFix`.
-4. Reopen the Ryujin page and upload **`samples\ryujin-test.jpg`** (Upload file → browse to the extracted folder). The overlay should count up and the upload should finish in about 3 seconds; without the fix it sits at 0% for around 30 seconds.
+4. **Close Armoury Crate completely and open it again**, go to the Ryujin page and upload **`samples\ryujin-test.jpg`** (Upload file → browse to the extracted folder). The overlay should count up and the upload should finish in about 3 seconds; without the fix it sits at 0% for around 30 seconds.
 
 ## Uninstall
 
@@ -138,7 +138,7 @@ Updates can undo parts of this fix, and the shim **deliberately switches itself 
 | `media folder MISSING` | The update reset the media folder (error -1 is back) | **Re-run `2-Install.cmd`** |
 | `overlay installed : False` | The update replaced the Ryujin page (overlay back to 0%) | **Re-run `2-Install.cmd`** |
 
-3. **If you re-ran the installer:** reopen the Ryujin page (Dashboard, then click the cooler) and upload `samples\ryujin-test.jpg`. The overlay should count up, and the upload should take a few seconds.
+3. **If you re-ran the installer:** close Armoury Crate completely, open it again, and upload `samples\ryujin-test.jpg`. The overlay should count up, and the upload should take a few seconds.
 
 Re-running `2-Install.cmd` is always safe. It's built to be run again:
 
@@ -190,6 +190,8 @@ Other tips:
 **Do I have to run anything before each upload?** No. The helper runs in the background from sign-in, and the keep-alive restarts it within 5 minutes if it ever stops. If the overlay stays at 0% and uploads are slow again, run `1-Check.cmd`: it tells you whether the helper is running and how to start it right away (`schtasks /run /tn "RyujinFix progress shim"`). On v1.0.0, re-run `2-Install.cmd` to get the keep-alive.
 
 **I see a PowerShell or Terminal window for the helper.** That's v1.0.0/1.0.1 on a PC where Windows Terminal is the default terminal. Minimize it (closing it stops the helper) and re-run `2-Install.cmd` from v1.0.2 or later; the helper then runs with no window at all.
+
+**Uploads are fast now, but the counter still says 0%.** Armoury Crate was already open when you installed. Close it completely (tray icon → Exit) and open it again. Switching pages inside Armoury Crate doesn't reload the Ryujin page. `1-Check.cmd` warns about this too.
 
 **Does it work without the overlay?** Yes. The shim alone removes the stall. Progress also appears in `%LOCALAPPDATA%\RyujinFix\logs`.
 
