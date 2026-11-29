@@ -108,11 +108,21 @@ if ($t) {
             Say '          With v1.0.1 or later it also restarts by itself within 5 minutes.' 'Yellow'
         }
         $keep = @($t.Triggers | Where-Object { $_.Repetition -and $_.Repetition.Interval })
+        $headless = @($t.Actions | Where-Object { $_.Execute -match 'conhost\.exe$' -and $_.Arguments -match '--headless' }).Count -gt 0
+        if ([Environment]::OSVersion.Version.Build -ge 17763) {
+            Verdict $headless 'helper starts without a window (headless console)' 'helper may show a PowerShell/Terminal window (installed before v1.0.2). Minimize it, don''t close it; re-run 2-Install.cmd to make it windowless.'
+        }
         Verdict ($keep.Count -gt 0) 'keep-alive is on (the helper is restarted within 5 minutes if it ever stops)' 'no keep-alive (installed with v1.0.0): if the helper stops, it stays off until you sign in again. Re-run 2-Install.cmd to add it.'
     }
     $logDir = Join-Path $env:LOCALAPPDATA 'RyujinFix\logs'
     $st = Join-Path $logDir 'shim-status.txt'
-    if (Test-Path -LiteralPath $st) { Say "  helper status : $((Get-Content -LiteralPath $st -Raw).Trim())" }
+    if (Test-Path -LiteralPath $st) {
+        $stText = (Get-Content -LiteralPath $st -Raw).Trim()
+        if ($stText -match 'RUNNING \(pid (\d+)\)' -and -not (Get-Process -Id ([int]$matches[1]) -ErrorAction SilentlyContinue)) {
+            $stText += '  <- last known; that process is no longer running (it was closed or ended)'
+        }
+        Say "  helper status : $stText"
+    }
     $sl = Get-ChildItem -LiteralPath $logDir -Filter 'shim-2*.txt' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($sl) { $ln = Get-Content -LiteralPath $sl.FullName -Tail 1; if ($ln) { Say "  helper log    : $ln" } }
 }

@@ -24,7 +24,7 @@ if (-not $isAdmin) {
 }
 if (-not $User) { $User = (Get-CimInstance Win32_ComputerSystem).UserName; if (-not $User) { $User = [Security.Principal.WindowsIdentity]::GetCurrent().Name } }
 
-$FixVersion = '1.0.1'
+$FixVersion = '1.0.2'
 $Root     = Join-Path $env:ProgramData 'RyujinFix'
 $Bin      = Join-Path $Root 'bin'
 $Stamp    = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -174,7 +174,17 @@ try {
         [pscustomobject]@{ approved = (Get-Date).ToString('o'); items = @(Get-RyujinFingerprint) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $approved -Encoding UTF8
         Get-RyujinFingerprint | ForEach-Object { Say "approved build: $($_.file)  v$($_.version)  $($_.length) bytes" }
         $shim = Join-Path $Bin 'RyujinProgressShim.ps1'
-        $act  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $shim)
+        # No window, ever: start PowerShell inside Windows' headless console host. A plain "-WindowStyle Hidden"
+        # is ignored when Windows Terminal is the default terminal (Windows 11), which shows a visible window.
+        $psArgs = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $shim
+        $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+        if ([Environment]::OSVersion.Version.Build -ge 17763 -and (Test-Path -LiteralPath $conhost)) {
+            $act = New-ScheduledTaskAction -Execute $conhost -Argument ('--headless powershell.exe ' + $psArgs)
+            Say 'launch: headless console (no window)'
+        } else {
+            $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $psArgs
+            Say 'launch: hidden PowerShell window (older Windows build)'
+        }
         # Two triggers: at sign-in, plus a keep-alive every 5 minutes. The shim is single-instance and the task uses
         # IgnoreNew, so the keep-alive does nothing while the shim runs and restarts it within 5 minutes if it stopped.
         $trgLogon = New-ScheduledTaskTrigger -AtLogOn -User $User

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-11-29
+
+- **No window, ever.** The helper now starts inside Windows' headless console host (`conhost.exe --headless`). Before, on Windows 11 with Windows Terminal as the default terminal, `-WindowStyle Hidden` was ignored and a PowerShell window stayed open (closing it stopped the helper until the keep-alive restarted it). Older Windows builds fall back to the previous hidden-window launch.
+- **Checker:** reports whether the helper starts windowless, and marks the status line "last known" when that process is no longer running (for example after it was force-closed).
+- **Upgrade:** re-run `2-Install.cmd`. Settings, backups, overlay and approved builds are kept.
+
 ## 1.0.1 — 2026-11-29
 
 Self-healing background helper. Found during demo recording: the shim stopped after Armoury Crate was restarted, and stayed off until the next sign-in. Uploads went back to being slow and stuck at 0%.

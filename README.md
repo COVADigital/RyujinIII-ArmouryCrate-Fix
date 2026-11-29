@@ -93,7 +93,7 @@ Same root cause. Because nothing receives those reports, nothing ever passes the
 
 0. **Backs up your cooler configs first** and checks the copies' hashes. The folders are `ProgramData\ASUS\Framework\aioFan` and `ProgramData\ASUS\ArmourySDK\AIOFan`. The fix never edits them; the backup is just a safety net. It **refuses to run while an upload is in progress**.
 1. **Media folder (Bug 1).** Creates the exact folder the page asks for, if it's missing. It gives **your account only** Modify rights on **that one folder**, nothing above it.
-2. **Callback shim (Bugs 2 and 3).** Installs `RyujinProgressShim.ps1` to `C:\ProgramData\RyujinFix\bin`. That folder is writable by administrators only. A scheduled task named **"RyujinFix progress shim"** starts it hidden, as you (not elevated), at sign-in, and checks on it **every 5 minutes**: if it ever stopped, it's restarted; if it's running, nothing happens. You never need to start it yourself, and it doesn't matter when Armoury Crate starts or restarts. It:
+2. **Callback shim (Bugs 2 and 3).** Installs `RyujinProgressShim.ps1` to `C:\ProgramData\RyujinFix\bin`. That folder is writable by administrators only. A scheduled task named **"RyujinFix progress shim"** starts it with **no window** (Windows' headless console), as you (not elevated), at sign-in, and checks on it **every 5 minutes**: if it ever stopped, it's restarted; if it's running, nothing happens. You never need to start it yourself, and it doesn't matter when Armoury Crate starts or restarts. It:
    - listens on `127.0.0.1:1043`, accepts each progress report and closes it immediately, so the SDK's request fails in milliseconds instead of about 2 seconds;
    - follows the AIOFanSDK log (read-only) and offers the real progress as JSON at `http://127.0.0.1:1044/progress`, readable only by the Armoury Crate page (`127.0.0.1:1042`);
    - binds to loopback only, so it's never reachable from the network, and refuses to start if 1043 or 1044 is already in use;
@@ -188,6 +188,8 @@ Other tips:
 **My antivirus complains.** These are unsigned PowerShell scripts that create a scheduled task and listen on localhost, which some tools flag generically. **Don't disable your antivirus or add exclusions for this.** Review the code instead, or don't use it.
 
 **Do I have to run anything before each upload?** No. The helper runs in the background from sign-in, and the keep-alive restarts it within 5 minutes if it ever stops. If the overlay stays at 0% and uploads are slow again, run `1-Check.cmd`: it tells you whether the helper is running and how to start it right away (`schtasks /run /tn "RyujinFix progress shim"`). On v1.0.0, re-run `2-Install.cmd` to get the keep-alive.
+
+**I see a PowerShell or Terminal window for the helper.** That's v1.0.0/1.0.1 on a PC where Windows Terminal is the default terminal. Minimize it (closing it stops the helper) and re-run `2-Install.cmd` from v1.0.2 or later; the helper then runs with no window at all.
 
 **Does it work without the overlay?** Yes. The shim alone removes the stall. Progress also appears in `%LOCALAPPDATA%\RyujinFix\logs`.
 
