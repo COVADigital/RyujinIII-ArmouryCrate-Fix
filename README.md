@@ -12,7 +12,7 @@
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0b0c10"></a>
 <img alt="Unofficial, not affiliated with ASUS" src="https://img.shields.io/badge/unofficial-not%20affiliated%20with%20ASUS-555">
 
-[Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [Something not right?](#something-not-right) · [FAQ](#faq) · [Uninstall](#uninstall)
+[▶ Watch the explainer](docs/media/explainer.mp4) · [Do I have this problem?](#do-you-have-this-problem) · [Fix it in 5 steps](#fix-it-in-5-steps) · [What's going on](#whats-going-on) · [Is it safe?](#is-it-safe) · [After an update](#after-an-armoury-crate-update) · [Something not right?](#something-not-right) · [FAQ](#faq) · [Uninstall](#uninstall)
 
 <br>
 
