@@ -36,12 +36,17 @@ Say "  Armoury Crate app : $(if ($ac) { $ac.Version } else { 'not found' })"
 $addonLog = Get-ChildItem (Join-Path $diagDir 'AcNodeAddon') -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $fwv = if ($addonLog) { $mm = Select-String -LiteralPath $addonLog.FullName -Pattern '\[AcNodeAddon\]\[([\d.]+)\]' | Select-Object -Last 1; if ($mm) { $mm.Matches[0].Groups[1].Value } }
 Say "  ASUS Framework    : $(if ($fwv) { $fwv } else { 'unknown (no AcNodeAddon log)' })"
-$sdkLog = Get-ChildItem (Join-Path $diagDir 'AIOFanSDK') -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if ($sdkLog) {
-    $v = Select-String -LiteralPath $sdkLog.FullName -Pattern 'SDK version: (\S+)' | Select-Object -Last 1
-    $h = Select-String -LiteralPath $sdkLog.FullName -Pattern 'HAL version: (\S+)' | Select-Object -Last 1
-    Say "  AIOFan SDK / HAL  : $(if ($v) { $v.Matches[0].Groups[1].Value } else { '?' }) / $(if ($h) { $h.Matches[0].Groups[1].Value } else { '?' })"
+$sdkLogs = @(Get-ChildItem (Join-Path $diagDir 'AIOFanSDK') -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+$sdkLog = $sdkLogs | Select-Object -First 1
+# Versions are only logged when the SDK starts, so search back through older logs if needed.
+$sdkV = $null; $halV = $null
+foreach ($lg in $sdkLogs | Select-Object -First 14) {
+    if (-not $sdkV) { $m = Select-String -LiteralPath $lg.FullName -Pattern 'SDK version: (\S+)' | Select-Object -Last 1; if ($m) { $sdkV = $m.Matches[0].Groups[1].Value } }
+    if (-not $halV) { $m = Select-String -LiteralPath $lg.FullName -Pattern 'HAL version: (\S+)' | Select-Object -Last 1; if ($m) { $halV = $m.Matches[0].Groups[1].Value } }
+    if ($sdkV -and $halV) { break }
 }
+if (-not $sdkV) { $dll = Get-Item (Join-Path $adRoot 'dll\AIOFanSDK\ArmouryAIOSDK.dll') -ErrorAction SilentlyContinue; if ($dll) { $sdkV = $dll.VersionInfo.FileVersion } }
+Say "  AIOFan SDK / HAL  : $(if ($sdkV) { $sdkV } else { '?' }) / $(if ($halV) { $halV } else { '?' })"
 
 Say "`n--- Ryujin device pages"
 $pages = @()
