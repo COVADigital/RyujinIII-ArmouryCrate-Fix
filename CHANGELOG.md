@@ -6,7 +6,7 @@
 - **New `docs/WALKTHROUGH.md`:** the full recorded walkthrough on one page.
 - **`docs/TECHNICAL-NOTES.md`** restructured with the architecture diagram and an evidence chain; now also holds the per-bug detail that moved out of the README.
 - **`SECURITY.md`:** a table of every change (path, what, why, how it's undone).
-- **Media:** optimized recordings in `docs/media/` (each under 4 MB, personal details blurred). `Assets/`, `docs/media/`, `docs/images/` and `docs/diagrams/` are excluded from release zips via `.gitattributes`.
+- **Media:** optimized recordings in `docs/media/` (each under 4 MB, personal details blurred). `docs/media/`, `docs/images/` and `docs/diagrams/` are excluded from release zips via `.gitattributes`. The unedited recordings (`Assets/`) were removed from the repository and its history.
 - No change to the scripts; no reinstall needed.
 
 ## 1.0.5 — 2026-11-29

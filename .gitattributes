@@ -12,7 +12,6 @@
 
 # Keep release zips (git archive / GitHub "Source code") to the fix itself:
 # recordings and docs images are for the GitHub page only.
-Assets/      export-ignore
 docs/media/  export-ignore
 docs/images/ export-ignore
 docs/diagrams/ export-ignore

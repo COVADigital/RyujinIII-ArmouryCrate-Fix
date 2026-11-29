@@ -383,7 +383,7 @@ Suggested summary for ASUS support:
 | `docs/TECHNICAL-NOTES.md` | How the bugs were found (evidence, log locations) |
 | `SECURITY.md` | Every change the package makes, why, and how it's undone |
 
-`Assets/`, `docs/media/`, `docs/images/` and `docs/diagrams/` hold the recordings and pictures for this page. They're left out of release zips.
+`docs/media/`, `docs/images/` and `docs/diagrams/` hold the recordings and pictures for this page. They're left out of release zips.
 
 <br>
 
