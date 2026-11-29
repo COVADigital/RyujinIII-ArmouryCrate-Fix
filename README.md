@@ -111,7 +111,7 @@ After installing, **reopen the Ryujin page** (Dashboard, then click the cooler) 
 1. Download the repository as a zip (**Code → Download ZIP**, or from Releases), then right-click the zip → **Properties** → tick **Unblock**, before extracting.
 2. Run `1-Check.cmd` and read the result.
 3. Run `2-Install.cmd`, approve the admin prompt, and read the summary. A log is saved in `C:\ProgramData\RyujinFix`.
-4. Reopen the Ryujin page and upload a small JPG. The overlay should count up, and the upload should take a few seconds.
+4. Reopen the Ryujin page and upload **`samples\ryujin-test.jpg`** (Upload file → browse to the extracted folder). The overlay should count up and the upload should finish in about 3 seconds; without the fix it sits at 0% for around 30 seconds.
 
 ## Uninstall
 
@@ -138,7 +138,7 @@ Updates can undo parts of this fix, and the shim **deliberately switches itself 
 | `media folder MISSING` | The update reset the media folder (error -1 is back) | **Re-run `2-Install.cmd`** |
 | `overlay installed : False` | The update replaced the Ryujin page (overlay back to 0%) | **Re-run `2-Install.cmd`** |
 
-3. **If you re-ran the installer:** reopen the Ryujin page (Dashboard, then click the cooler) and upload a small JPG. The overlay should count up, and the upload should take a few seconds.
+3. **If you re-ran the installer:** reopen the Ryujin page (Dashboard, then click the cooler) and upload `samples\ryujin-test.jpg`. The overlay should count up, and the upload should take a few seconds.
 
 Re-running `2-Install.cmd` is always safe. It's built to be run again:
 
@@ -212,6 +212,8 @@ Suggested summary for ASUS support:
 | `3-Uninstall.cmd` / `Uninstall-RyujinFix.ps1` | Uninstaller |
 | `files/RyujinProgressShim.ps1` | Local callback listener and progress feed |
 | `files/RyujinProgressOverlay.js` | Page script that shows real progress |
+| `samples/ryujin-test.jpg` | 640×480 test image (57 KB) for checking the fix. Original artwork, MIT-licensed like the rest of the repo |
+| `samples/ryujin-test-loop.mp4` | 4-second 640×480 / 15 fps test clip, an example of the video format that uploads fastest |
 | `docs/TECHNICAL-NOTES.md` | How the bugs were found (evidence, log locations) |
 | `SECURITY.md` | Exactly what the package changes and why |
 

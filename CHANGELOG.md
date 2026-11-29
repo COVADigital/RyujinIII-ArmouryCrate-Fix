@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-11-29
+
+- **Test samples:** `samples/ryujin-test.jpg` (640×480, 57 KB) and `samples/ryujin-test-loop.mp4` (4 s, 640×480, 15 fps). The install steps now use the JPG as the standard check: about 3 seconds with the counter climbing when the fix is active, versus about 30 seconds stuck at 0% without it.
+- No change to the scripts; no reinstall needed.
+
 ## 1.0.3 — 2026-11-29
 
 - Installer and uninstaller windows now **close by themselves after 10 seconds**, with a visible countdown. Press Enter to close sooner. Before, they waited for Enter indefinitely.
