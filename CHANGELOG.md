@@ -11,6 +11,7 @@
 - **New `docs/WALKTHROUGH.md`:** the full recorded walkthrough on one page.
 - **`docs/TECHNICAL-NOTES.md`** restructured with the architecture diagram and an evidence chain; now also holds the per-bug detail that moved out of the README.
 - **`SECURITY.md`:** a table of every change (path, what, why, how it's undone).
+- **Two new README diagrams:** what `2-Install.cmd` checks before each change (in "Is it safe?"), and a "Something not right?" troubleshooting chart that maps each symptom to the `1-Check.cmd` line and the fix.
 - **Media:** optimized recordings in `docs/media/` (each under 4 MB, personal details blurred). `docs/media/`, `docs/images/` and `docs/diagrams/` are excluded from release zips via `.gitattributes`. The unedited recordings (`Assets/`) were removed from the repository and its history.
 - No change to the scripts; no reinstall needed.
 
